@@ -1,10 +1,12 @@
 # Gophie
 
-[![Download macOS Universal DMG](https://img.shields.io/badge/macOS-Universal%20DMG-248AC2?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/jankammerath/Gophie/releases/latest)
-[![Download Windows x64 ZIP](https://img.shields.io/badge/Windows-x64%20ZIP-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/jankammerath/Gophie/releases/latest)
-[![Download Windows Arm64 ZIP](https://img.shields.io/badge/Windows-Arm64%20ZIP-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/jankammerath/Gophie/releases/latest)
 [![Download Linux DEB](https://img.shields.io/badge/Linux-DEB%20(amd64)-A81D33?style=for-the-badge&logo=debian&logoColor=white)](https://github.com/jankammerath/Gophie/releases/latest)
 [![Download Linux RPM](https://img.shields.io/badge/Linux-RPM%20(x86__64)-EE0000?style=for-the-badge&logo=redhat&logoColor=white)](https://github.com/jankammerath/Gophie/releases/latest)
+<br />
+[![Download Windows x64 ZIP](https://img.shields.io/badge/Windows-x64%20ZIP-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/jankammerath/Gophie/releases/latest)
+[![Download Windows Arm64 ZIP](https://img.shields.io/badge/Windows-Arm64%20ZIP-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/jankammerath/Gophie/releases/latest)
+<br />
+[![Download macOS Universal DMG](https://img.shields.io/badge/macOS-Universal%20DMG-248AC2?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/jankammerath/Gophie/releases/latest)
 
 [![GitHub Sponsor](https://img.shields.io/badge/sponsor-30363D?style=flat&logo=GitHub-Sponsors&logoColor=ea4aaa)](https://github.com/sponsors/jankammerath)
 
