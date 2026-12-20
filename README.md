@@ -28,19 +28,28 @@ Grab the latest pre-built release from the [GitHub Releases](https://github.com/
 
 - **Full RFC 1436 & RFC 4266 Support**: Renders Gopher menus with line numbers and item-type icons, plain text documents, inline images (PNG, JPEG, GIF, BMP, TIFF, ICO, WebP), Type-7 full-text search (e.g. Veronica-2), external `URL:` links, `mailto:`, and `telnet://` / CCSO sessions.
 - **Native Performance**: Hardware-accelerated GPU rendering (`eframe`/`egui`), virtualized row scrolling for massive Gopher menus and text files, zero-copy magic-byte file signature detection, cached image textures, and event-driven idle rendering (~0% idle CPU).
-- **Integrated Download Manager**: Parallel streaming downloads with live transfer speed, native Save File dialogs, abort/retry/open controls, and a separate native Downloads window.
-- **Full `config.ini` Compatibility**: Reads `~/Gophie/config.ini` with all `[Navigation]`, `[Network]`, and `[Appearance]` color, font size, charset, and homepage settings from the original Gophie.
-- **Keyboard Shortcuts**:
-  - `↓` / `↑` or `j` / `k`: Select next / previous link (scrolls on text/image pages)
-  - `Tab` / `Shift + Tab`: Cycle through links (wraps around)
-  - `Enter`: Open focused link
-  - `←` / `h` or `Backspace` or `Alt + Left` / `Cmd + [`: Navigate back
-  - `→` / `l` or `Alt + Right` / `Cmd + ]`: Navigate forward
-  - `PageUp` / `PageDown`, `Home` / `End`: Scroll page or jump to top/bottom
-  - `Cmd/Ctrl + L`: Focus address bar
-  - `Cmd/Ctrl + R` or `F5`: Reload current page
-  - `Cmd/Ctrl + A` / `Cmd/Ctrl + C`: Select all & copy page text
-  - `Escape`: Stop loading / clear focus or selection / close active bar
+- **Integrated Download Manager & Bookmarks**: Parallel streaming downloads with persistent history (`~/Gophie/downloads.tsv`), native Save File dialogs, and a searchable Bookmarks window (`~/Gophie/bookmarks.tsv`).
+- **`caps.txt` Support**: Automatically queries and caches server `caps.txt` capabilities for clickable path breadcrumbs and a Server Info dialog.
+- **Built-in Settings & `config.ini` Compatibility**: Configure theme presets, custom colors, system fonts, font sizes, Dark/Light window chrome, line numbers, top/bottom address bar, search engine, and charset directly in the Settings dialog or via `~/Gophie/config.ini`.
+
+## Keyboard Control & Shortcuts
+
+Gophie supports Lynx- and Vim-style keyboard browsing so you can navigate Gopherspace without touching the mouse. Single-key shortcuts are automatically disabled while typing in the address bar or search bar.
+
+| Key(s) | Action |
+| :--- | :--- |
+| `↓` or `j` | Select next link in Gopher menus (starts at first visible link; scrolls on text/image pages or at the bottom) |
+| `↑` or `k` | Select previous link in Gopher menus (starts at last visible link; scrolls on text/image pages or at the top) |
+| `Tab` / `Shift + Tab` | Cycle forward / backward through links (wraps around) |
+| `Enter` | Open the currently focused link |
+| `←` or `h` or `Backspace` | Navigate back in history (also `Alt + Left` / `Cmd + [`) |
+| `→` or `l` | Navigate forward in history (also `Alt + Right` / `Cmd + ]`) |
+| `PageUp` / `PageDown` | Scroll up / down one viewport page |
+| `Home` (`Pos1`) / `End` | Jump to the top / bottom of the page |
+| `Cmd/Ctrl + L` | Focus the address bar |
+| `Cmd/Ctrl + R` or `F5` | Reload the current page |
+| `Cmd/Ctrl + A` / `Cmd/Ctrl + C` | Select all & copy page text |
+| `Escape` | Stop loading, clear link focus/selection, or close the active search/banner/dialog |
 
 ## Building & Running
 
