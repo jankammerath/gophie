@@ -157,6 +157,71 @@ impl PageView {
         self.pending_scroll_y = Some(target);
     }
 
+    /// Returns `true` if the current page is a Gopher menu containing at least one link.
+    pub fn has_links(&self) -> bool {
+        self.current_page
+            .as_ref()
+            .is_some_and(|p| p.items().iter().any(GopherItem::is_link))
+    }
+
+    /// Lynx/Vim-style vertical navigation (`↓`/`j` or `↑`/`k`):
+    /// - On menus with links: selects the next/previous link (starting from the visible viewport
+    ///   when nothing visible is focused), or scrolls if no link is visible / already at the edge.
+    /// - On link-free pages (text/images): scrolls smoothly by one step.
+    pub fn step_link_or_scroll(&mut self, forward: bool) {
+        if !self.has_links() {
+            self.scroll(if forward {
+                ScrollCommand::LineDown
+            } else {
+                ScrollCommand::LineUp
+            });
+            return;
+        }
+
+        let Some(page) = &self.current_page else {
+            return;
+        };
+        let items = page.items();
+
+        let vis_start = self.visible_rows.start.min(items.len());
+        let vis_end = if self.visible_rows.is_empty() {
+            items.len()
+        } else {
+            self.visible_rows.end.min(items.len())
+        };
+
+        let next_idx = match self.focused_link_idx {
+            Some(idx) if self.visible_rows.is_empty() || self.visible_rows.contains(&idx) => {
+                if forward {
+                    ((idx + 1)..items.len()).find(|&i| items[i].is_link())
+                } else {
+                    (0..idx).rev().find(|&i| items[i].is_link())
+                }
+            }
+            _ => {
+                // No visible link is focused yet: pick the first/last link inside the viewport.
+                if forward {
+                    (vis_start..vis_end).find(|&i| items[i].is_link())
+                } else {
+                    (vis_start..vis_end).rev().find(|&i| items[i].is_link())
+                }
+            }
+        };
+
+        if let Some(target) = next_idx {
+            self.focused_link_idx = Some(target);
+            self.scroll_to_focused =
+                !self.visible_rows.is_empty() && !self.visible_rows.contains(&target);
+        } else {
+            // Already at the first/last link or reading a link-free block of info lines: scroll.
+            self.scroll(if forward {
+                ScrollCommand::LineDown
+            } else {
+                ScrollCommand::LineUp
+            });
+        }
+    }
+
     /// Moves keyboard focus to the next link in the current Gopher menu (wraps around).
     /// When no link in the visible viewport is focused, starts at the first visible link.
     pub fn focus_next_link(&mut self) {
@@ -632,5 +697,96 @@ impl PageView {
             }
             Err(err) => CachedContent::ImageError(err.to_string()),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::net::GopherUrl;
+
+    fn sample_menu_view() -> PageView {
+        let raw = concat!(
+            "iIntro line 1\tfake\terror.host\t1\r\n",
+            "iIntro line 2\tfake\terror.host\t1\r\n",
+            "1First Link\t/first\texample.org\t70\r\n",
+            "iMiddle info\tfake\terror.host\t1\r\n",
+            "0Second Link\t/second.txt\texample.org\t70\r\n",
+            "1Third Link\t/third\texample.org\t70\r\n",
+            "iFooter info\tfake\terror.host\t1\r\n",
+            ".\r\n",
+        );
+        let page = GopherPage::new(
+            raw.as_bytes().to_vec(),
+            GopherItemType::GopherMenu,
+            GopherUrl::parse("example.org"),
+            "UTF-8",
+        );
+        let mut view = PageView::new();
+        view.current_page = Some(page);
+        view.cached = CachedContent::Menu;
+        view.content_height = 600.0;
+        view.viewport_height = 200.0;
+        view.visible_rows = 0..7;
+        view
+    }
+
+    #[test]
+    fn steps_through_menu_links_without_wrapping_and_scrolls_at_edges() {
+        let mut view = sample_menu_view();
+        assert!(view.has_links());
+
+        // First downward step picks the first visible link (index 2).
+        view.step_link_or_scroll(true);
+        assert_eq!(view.focused_link_idx, Some(2));
+        assert_eq!(view.focused_link().unwrap().display_text(), "First Link");
+
+        // Next downward steps advance to index 4 and index 5.
+        view.step_link_or_scroll(true);
+        assert_eq!(view.focused_link_idx, Some(4));
+        view.step_link_or_scroll(true);
+        assert_eq!(view.focused_link_idx, Some(5));
+
+        // At the last link, pressing down scrolls remaining footer lines instead of wrapping.
+        view.step_link_or_scroll(true);
+        assert_eq!(view.focused_link_idx, Some(5));
+        assert!(view.pending_scroll_y.is_some());
+
+        // Upward step moves back to index 4.
+        view.step_link_or_scroll(false);
+        assert_eq!(view.focused_link_idx, Some(4));
+    }
+
+    #[test]
+    fn initial_step_respects_visible_viewport() {
+        let mut view = sample_menu_view();
+        view.visible_rows = 3..7; // First visible link is index 4.
+
+        view.step_link_or_scroll(true);
+        assert_eq!(view.focused_link_idx, Some(4));
+
+        // Reset focus and step upward: picks last visible link (index 5).
+        view.focused_link_idx = None;
+        view.step_link_or_scroll(false);
+        assert_eq!(view.focused_link_idx, Some(5));
+    }
+
+    #[test]
+    fn falls_back_to_scrolling_on_text_pages() {
+        let page = GopherPage::new(
+            b"Line 1\nLine 2\nLine 3\n".to_vec(),
+            GopherItemType::TextFile,
+            GopherUrl::parse("example.org/doc.txt"),
+            "UTF-8",
+        );
+        let mut view = PageView::new();
+        view.current_page = Some(page);
+        view.content_height = 500.0;
+        view.viewport_height = 200.0;
+
+        assert!(!view.has_links());
+        view.step_link_or_scroll(true);
+        assert_eq!(view.focused_link_idx, None);
+        assert!(view.scroll_offset_y > 0.0);
     }
 }

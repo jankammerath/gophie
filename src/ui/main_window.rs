@@ -395,6 +395,8 @@ impl MainWindow {
         let mut escape = false;
         let mut tab_next = false;
         let mut tab_prev = false;
+        let mut step_down = false;
+        let mut step_up = false;
         let mut activate_focused = false;
         let mut scroll_cmd: Option<ScrollCommand> = None;
         // Use the previous frame's text-input focus state so egui's pre-pass Tab cycling
@@ -439,12 +441,23 @@ impl MainWindow {
                     tab_next = true;
                 } else if i.consume_key(Modifiers::NONE, Key::Enter) {
                     activate_focused = true;
-                } else if i.consume_key(Modifiers::NONE, Key::Backspace) {
+                } else if i.consume_key(Modifiers::NONE, Key::Backspace)
+                    || i.consume_key(Modifiers::NONE, Key::ArrowLeft)
+                    || i.consume_key(Modifiers::NONE, Key::H)
+                {
                     go_back = true;
-                } else if i.consume_key(Modifiers::NONE, Key::ArrowUp) {
-                    scroll_cmd = Some(ScrollCommand::LineUp);
-                } else if i.consume_key(Modifiers::NONE, Key::ArrowDown) {
-                    scroll_cmd = Some(ScrollCommand::LineDown);
+                } else if i.consume_key(Modifiers::NONE, Key::ArrowRight)
+                    || i.consume_key(Modifiers::NONE, Key::L)
+                {
+                    go_forward = true;
+                } else if i.consume_key(Modifiers::NONE, Key::ArrowUp)
+                    || i.consume_key(Modifiers::NONE, Key::K)
+                {
+                    step_up = true;
+                } else if i.consume_key(Modifiers::NONE, Key::ArrowDown)
+                    || i.consume_key(Modifiers::NONE, Key::J)
+                {
+                    step_down = true;
                 } else if i.consume_key(Modifiers::NONE, Key::PageUp) {
                     scroll_cmd = Some(ScrollCommand::PageUp);
                 } else if i.consume_key(Modifiers::NONE, Key::PageDown) {
@@ -459,6 +472,12 @@ impl MainWindow {
 
         if let Some(cmd) = scroll_cmd {
             self.page_view.scroll(cmd);
+        }
+        if step_down {
+            self.page_view.step_link_or_scroll(true);
+        }
+        if step_up {
+            self.page_view.step_link_or_scroll(false);
         }
 
         if focus_url {

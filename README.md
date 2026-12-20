@@ -31,12 +31,16 @@ Grab the latest pre-built release from the [GitHub Releases](https://github.com/
 - **Integrated Download Manager**: Parallel streaming downloads with live transfer speed, native Save File dialogs, abort/retry/open controls, and a separate native Downloads window.
 - **Full `config.ini` Compatibility**: Reads `~/Gophie/config.ini` with all `[Navigation]`, `[Network]`, and `[Appearance]` color, font size, charset, and homepage settings from the original Gophie.
 - **Keyboard Shortcuts**:
+  - `↓` / `↑` or `j` / `k`: Select next / previous link (scrolls on text/image pages)
+  - `Tab` / `Shift + Tab`: Cycle through links (wraps around)
+  - `Enter`: Open focused link
+  - `←` / `h` or `Backspace` or `Alt + Left` / `Cmd + [`: Navigate back
+  - `→` / `l` or `Alt + Right` / `Cmd + ]`: Navigate forward
+  - `PageUp` / `PageDown`, `Home` / `End`: Scroll page or jump to top/bottom
   - `Cmd/Ctrl + L`: Focus address bar
   - `Cmd/Ctrl + R` or `F5`: Reload current page
-  - `Alt + Left` / `Cmd + [`: Navigate back
-  - `Alt + Right` / `Cmd + ]`: Navigate forward
   - `Cmd/Ctrl + A` / `Cmd/Ctrl + C`: Select all & copy page text
-  - `Escape`: Stop loading / close search or notification banner
+  - `Escape`: Stop loading / clear focus or selection / close active bar
 
 ## Building & Running
 
