@@ -17,6 +17,7 @@ pub enum NavAction {
     Home,
     Search,
     Navigate { address: String, item: GopherItem },
+    ToggleBookmarks,
     ToggleDownloads,
     ToggleSettings,
     ToggleServerInfo,
@@ -109,8 +110,8 @@ impl NavigationBar {
                         action = Some(NavAction::Home);
                     }
 
-                    // Reserve space on the right for settings, downloads, search, optional server info, and spinner.
-                    let mut right_reserved = 100.0;
+                    // Reserve space on the right for settings, downloads, bookmarks, search, optional server info, and spinner.
+                    let mut right_reserved = 132.0;
                     if has_server_caps {
                         right_reserved += 32.0;
                     }
@@ -167,6 +168,10 @@ impl NavigationBar {
                         };
                         if Self::icon_button(ui, icons::DOWNLOADS, true, &dl_tip, theme) {
                             action = Some(NavAction::ToggleDownloads);
+                        }
+
+                        if Self::icon_button(ui, icons::BOOKMARKS, true, "Bookmarks", theme) {
+                            action = Some(NavAction::ToggleBookmarks);
                         }
 
                         if has_server_caps

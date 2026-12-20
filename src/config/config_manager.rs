@@ -16,6 +16,7 @@ pub const DEFAULT_CHARSET: &str = "UTF-8";
 const CONFIG_DIR_NAME: &str = "Gophie";
 const CONFIG_FILE_NAME: &str = "config.ini";
 const DOWNLOADS_HISTORY_FILE_NAME: &str = "downloads.tsv";
+const BOOKMARKS_FILE_NAME: &str = "bookmarks.tsv";
 
 /// Editable snapshot of all user-facing configuration values shown in the Settings dialog.
 #[derive(Debug, Clone)]
@@ -122,6 +123,15 @@ impl ConfigManager {
             .parent()
             .unwrap_or_else(|| Path::new("."))
             .join(DOWNLOADS_HISTORY_FILE_NAME)
+    }
+
+    /// Returns the path to the persistent bookmarks file (`~/Gophie/bookmarks.tsv`).
+    pub fn bookmarks_path(&self) -> PathBuf {
+        self.config_file
+            .path()
+            .parent()
+            .unwrap_or_else(|| Path::new("."))
+            .join(BOOKMARKS_FILE_NAME)
     }
 
     /// Builds an editable snapshot of all current configuration settings.

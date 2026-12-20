@@ -5,7 +5,8 @@ use std::sync::mpsc;
 use eframe::egui::{self, Key, Modifiers, ViewportCommand};
 
 use crate::config::{
-    ConfigManager, NavigationBarPosition, SystemFonts, SystemUtility, WindowAppearance,
+    BookmarkStore, ConfigManager, NavigationBarPosition, SystemFonts, SystemUtility,
+    WindowAppearance,
 };
 use crate::net::{
     CapsCache, CapsEvent, DownloadManager, FetchEvent, GopherCaps, GopherClient, GopherError,
@@ -13,6 +14,7 @@ use crate::net::{
 };
 
 use super::assets;
+use super::bookmarks_window::{BookmarksWindow, BookmarksWindowAction};
 use super::download_window::{DownloadWindow, DownloadWindowAction};
 use super::message_view::{ConfirmAction, MessageOutcome, MessageView};
 use super::navigation_bar::{NavAction, NavigationBar};
@@ -32,6 +34,7 @@ pub struct MainWindow {
     applied_page_font: String,
     client: GopherClient,
     downloads: DownloadManager,
+    bookmarks: BookmarkStore,
 
     fetch_tx: mpsc::Sender<FetchEvent>,
     fetch_rx: mpsc::Receiver<FetchEvent>,
@@ -48,6 +51,7 @@ pub struct MainWindow {
     page_view: PageView,
     message_view: MessageView,
     search_input: SearchInput,
+    bookmarks_window: BookmarksWindow,
     download_window: DownloadWindow,
     settings_window: SettingsWindow,
     server_info_window: ServerInfoWindow,
@@ -69,6 +73,7 @@ impl MainWindow {
 
         let home = config.gopher_home();
         let downloads_path = config.downloads_history_path();
+        let bookmarks_path = config.bookmarks_path();
         let (fetch_tx, fetch_rx) = mpsc::channel();
         let (caps_tx, caps_rx) = mpsc::channel();
 
@@ -78,6 +83,7 @@ impl MainWindow {
             applied_page_font: configured_font,
             client: GopherClient::new(),
             downloads: DownloadManager::with_history_path(downloads_path),
+            bookmarks: BookmarkStore::load(bookmarks_path),
             fetch_tx,
             fetch_rx,
             active_request_id: 0,
@@ -90,6 +96,7 @@ impl MainWindow {
             page_view: PageView::new(),
             message_view: MessageView::new(),
             search_input: SearchInput::new(),
+            bookmarks_window: BookmarksWindow::new(),
             download_window: DownloadWindow::new(),
             settings_window: SettingsWindow::new(),
             server_info_window: ServerInfoWindow::new(),
@@ -664,6 +671,33 @@ impl eframe::App for MainWindow {
                 }
             });
 
+        // Secondary native Bookmarks window
+        let current_url = self
+            .page_view
+            .current_page()
+            .map(|p| p.url().to_url_string(false));
+        if let Some(bm_action) = self.bookmarks_window.show(
+            ctx,
+            &self.bookmarks,
+            current_url.as_deref(),
+            &theme,
+        ) {
+            match bm_action {
+                BookmarksWindowAction::Open { url, item_type } => {
+                    self.fetch_gopher_content(ctx, &url, item_type);
+                }
+                BookmarksWindowAction::AddCurrent => {
+                    if let Some(page) = self.page_view.current_page() {
+                        let url = page.url().to_url_string(false);
+                        self.bookmarks.add(url.clone(), url, page.content_type());
+                    }
+                }
+                BookmarksWindowAction::Remove(id) => {
+                    self.bookmarks.remove(id);
+                }
+            }
+        }
+
         // Secondary native Downloads window
         if let Some(dl_action) = self.download_window.show(ctx, &self.downloads, &theme) {
             match dl_action {
@@ -771,6 +805,7 @@ impl MainWindow {
                         NavAction::Navigate { address, item } => {
                             self.handle_address_request(ctx, &address, item);
                         }
+                        NavAction::ToggleBookmarks => self.bookmarks_window.toggle(),
                         NavAction::ToggleDownloads => self.download_window.toggle(),
                         NavAction::ToggleSettings => {
                             self.settings_window.toggle(self.config.settings());

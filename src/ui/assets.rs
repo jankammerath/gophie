@@ -21,6 +21,7 @@ pub mod icons {
     pub const REFRESH: &str = "\u{E9B9}";
     pub const STOP: &str = "\u{E9D6}";
     pub const HOME: &str = "\u{E979}";
+    pub const BOOKMARKS: &str = "\u{E924}";
     pub const DOWNLOADS: &str = "\u{E90B}";
     pub const SETTINGS: &str = "\u{E9C4}";
     pub const SEARCH: &str = "\u{E9C1}";

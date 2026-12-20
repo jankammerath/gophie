@@ -1,11 +1,13 @@
 //! Configuration, theming, and system utilities for Gophie.
 
+mod bookmarks;
 mod config_file;
 mod config_manager;
 mod system_fonts;
 mod system_util;
 mod theme;
 
+pub use bookmarks::{Bookmark, BookmarkStore};
 pub use config_file::ConfigFile;
 pub use config_manager::{AppSettings, ConfigManager};
 pub use system_fonts::SystemFonts;

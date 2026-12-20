@@ -1,6 +1,7 @@
 //! Graphical user interface components built with `eframe` / `egui`.
 
 pub mod assets;
+mod bookmarks_window;
 mod download_window;
 mod main_window;
 mod message_view;
