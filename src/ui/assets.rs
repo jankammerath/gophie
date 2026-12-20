@@ -62,8 +62,9 @@ pub fn feather_font(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name(Arc::from(FEATHER_FAMILY)))
 }
 
-/// Registers Gophie's embedded fonts (OpenSans, Inconsolata, Feather) with `egui`.
-pub fn configure_fonts(ctx: &egui::Context) {
+/// Registers Gophie's embedded fonts (OpenSans, Inconsolata, Feather) and an optional
+/// user-selected system page font with `egui`.
+pub fn configure_fonts(ctx: &egui::Context, custom_page_font: Option<Vec<u8>>) {
     let mut fonts = FontDefinitions::default();
 
     fonts.font_data.insert(
@@ -85,11 +86,16 @@ pub fn configure_fonts(ctx: &egui::Context) {
         .or_default()
         .insert(0, "open_sans".to_owned());
 
-    fonts
-        .families
-        .entry(FontFamily::Monospace)
-        .or_default()
-        .insert(0, "inconsolata".to_owned());
+    let mono_family = fonts.families.entry(FontFamily::Monospace).or_default();
+    mono_family.insert(0, "inconsolata".to_owned());
+
+    if let Some(bytes) = custom_page_font {
+        fonts.font_data.insert(
+            "custom_page_font".to_owned(),
+            Arc::new(FontData::from_owned(bytes)),
+        );
+        mono_family.insert(0, "custom_page_font".to_owned());
+    }
 
     fonts.families.insert(
         FontFamily::Name(Arc::from(FEATHER_FAMILY)),

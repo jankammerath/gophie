@@ -82,6 +82,13 @@ impl ConfigFile {
             .insert(name.to_string(), value.to_string());
     }
 
+    /// Removes a setting from `section` if present.
+    pub fn remove_setting(&mut self, name: &str, section: &str) {
+        if let Some(entries) = self.sections.get_mut(section) {
+            entries.remove(name);
+        }
+    }
+
     /// Serializes all sections and key-value pairs into INI text format.
     pub fn to_ini_string(&self) -> String {
         let mut output = String::new();

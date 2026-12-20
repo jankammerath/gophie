@@ -4,7 +4,9 @@ use std::sync::mpsc;
 
 use eframe::egui::{self, Key, Modifiers, ViewportCommand};
 
-use crate::config::{ConfigManager, NavigationBarPosition, SystemUtility, WindowAppearance};
+use crate::config::{
+    ConfigManager, NavigationBarPosition, SystemFonts, SystemUtility, WindowAppearance,
+};
 use crate::net::{
     CapsCache, CapsEvent, DownloadManager, FetchEvent, GopherCaps, GopherClient, GopherError,
     GopherItem, GopherItemType, GopherPage, GopherUrl,
@@ -26,6 +28,8 @@ pub const APPLICATION_TITLE: &str = "Gophie";
 /// Top-level `eframe::App` encapsulating Gophie's browser state and UI components.
 pub struct MainWindow {
     config: ConfigManager,
+    system_fonts: SystemFonts,
+    applied_page_font: String,
     client: GopherClient,
     downloads: DownloadManager,
 
@@ -57,9 +61,12 @@ pub struct MainWindow {
 impl MainWindow {
     /// Creates and configures the `MainWindow` inside the `eframe` creation callback.
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        assets::configure_fonts(&cc.egui_ctx);
-
         let config = ConfigManager::load_default();
+        let system_fonts = SystemFonts::discover();
+        let configured_font = config.theme().page_font.clone();
+        let custom_font_bytes = system_fonts.load_bytes(&configured_font);
+        assets::configure_fonts(&cc.egui_ctx, custom_font_bytes);
+
         let home = config.gopher_home();
         let downloads_path = config.downloads_history_path();
         let (fetch_tx, fetch_rx) = mpsc::channel();
@@ -67,6 +74,8 @@ impl MainWindow {
 
         Self {
             config,
+            system_fonts,
+            applied_page_font: configured_font,
             client: GopherClient::new(),
             downloads: DownloadManager::with_history_path(downloads_path),
             fetch_tx,
@@ -674,13 +683,24 @@ impl eframe::App for MainWindow {
         }
 
         // Secondary native Settings window
-        if let Some(updated_settings) = self.settings_window.show(ctx, &theme) {
+        if let Some(updated_settings) =
+            self.settings_window
+                .show(ctx, &theme, &self.system_fonts)
+        {
             if let Err(err) = self.config.apply_settings(updated_settings) {
                 self.message_view
                     .show_info(format!("Failed to save settings: {}", err));
-            } else if let Some(page) = self.page_view.current_page() {
-                let addr = self.format_display_address(page.url(), page.content_type());
-                self.navigation_bar.set_address_text(addr);
+            } else {
+                let desired_font = self.config.theme().page_font.clone();
+                if desired_font != self.applied_page_font {
+                    let custom_bytes = self.system_fonts.load_bytes(&desired_font);
+                    assets::configure_fonts(ctx, custom_bytes);
+                    self.applied_page_font = desired_font;
+                }
+                if let Some(page) = self.page_view.current_page() {
+                    let addr = self.format_display_address(page.url(), page.content_type());
+                    self.navigation_bar.set_address_text(addr);
+                }
             }
         }
         // Secondary native Server Info (caps.txt) window

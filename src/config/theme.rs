@@ -109,6 +109,7 @@ pub struct Theme {
     pub download_title: Color32,
     pub download_text: Color32,
 
+    pub page_font: String,
     pub page_font_size: f32,
     pub page_icon_font_size: f32,
     pub show_line_numbers: bool,
@@ -146,6 +147,7 @@ impl Default for Theme {
             download_title: Color32::WHITE,
             download_text: Color32::from_rgb(0xE0, 0xE0, 0xE0),
 
+            page_font: String::new(),
             page_font_size: 17.0,
             page_icon_font_size: 12.0,
             show_line_numbers: true,
@@ -247,6 +249,11 @@ impl Theme {
         set_color("DOWNLOAD_TITLE_COLOR", self.download_title);
         set_color("DOWNLOAD_TEXT_COLOR", self.download_text);
 
+        if self.page_font.trim().is_empty() {
+            config.remove_setting("PAGE_FONT", "Appearance");
+        } else {
+            config.set_setting("PAGE_FONT", self.page_font.trim(), "Appearance");
+        }
         config.set_setting(
             "PAGE_FONT_SIZE",
             &(self.page_font_size.round() as u32).to_string(),
@@ -316,6 +323,9 @@ impl Theme {
             download_title: color("DOWNLOAD_TITLE_COLOR", d.download_title),
             download_text: color("DOWNLOAD_TEXT_COLOR", d.download_text),
 
+            page_font: config
+                .get_setting("PAGE_FONT", "Appearance", "")
+                .to_string(),
             page_font_size: config
                 .get_f32("PAGE_FONT_SIZE", "Appearance", d.page_font_size)
                 .clamp(8.0, 48.0),

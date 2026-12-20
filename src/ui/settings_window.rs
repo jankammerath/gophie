@@ -6,7 +6,7 @@ use eframe::egui::{
     ViewportId,
 };
 
-use crate::config::{AppSettings, NavigationBarPosition, Theme, WindowAppearance};
+use crate::config::{AppSettings, NavigationBarPosition, SystemFonts, Theme, WindowAppearance};
 
 const COMMON_CHARSETS: &[&str] = &[
     "UTF-8",
@@ -22,6 +22,8 @@ const COMMON_CHARSETS: &[&str] = &[
 pub struct SettingsWindow {
     visible: bool,
     draft: AppSettings,
+    font_filter: String,
+    font_popup_was_open: bool,
     applied_appearance: Option<WindowAppearance>,
 }
 
@@ -37,6 +39,8 @@ impl SettingsWindow {
             self.applied_appearance = None;
         } else {
             self.draft = current;
+            self.font_filter.clear();
+            self.font_popup_was_open = false;
             self.applied_appearance = None;
             self.visible = true;
         }
@@ -44,7 +48,12 @@ impl SettingsWindow {
 
     /// Renders the native Settings window if visible.
     /// Returns `Some(AppSettings)` when the user clicks Save.
-    pub fn show(&mut self, ctx: &egui::Context, active_theme: &Theme) -> Option<AppSettings> {
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        active_theme: &Theme,
+        system_fonts: &SystemFonts,
+    ) -> Option<AppSettings> {
         if !self.visible {
             return None;
         }
@@ -306,6 +315,73 @@ impl SettingsWindow {
                                                     "Top",
                                                 );
                                             });
+                                            ui.end_row();
+
+                                            Self::label(ui, "Page Font", text_color);
+                                            let selected_font_label = if self.draft.theme.page_font.is_empty() {
+                                                "Inconsolata (Built-in)"
+                                            } else {
+                                                self.draft.theme.page_font.as_str()
+                                            };
+                                            let mut picked_font = false;
+                                            let combo_res = ComboBox::from_id_salt("settings_page_font_combo")
+                                                .selected_text(selected_font_label)
+                                                .width(260.0)
+                                                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+                                                .show_ui(ui, |ui| {
+                                                    let filter_resp = ui.add(
+                                                        TextEdit::singleline(&mut self.font_filter)
+                                                            .hint_text("Filter installed fonts…")
+                                                            .desired_width(240.0),
+                                                    );
+                                                    if !self.font_popup_was_open {
+                                                        filter_resp.request_focus();
+                                                    }
+                                                    ui.separator();
+
+                                                    let filter_lower =
+                                                        self.font_filter.trim().to_ascii_lowercase();
+
+                                                    if (filter_lower.is_empty()
+                                                        || "inconsolata (built-in)"
+                                                            .contains(&filter_lower))
+                                                        && ui
+                                                            .selectable_value(
+                                                                &mut self.draft.theme.page_font,
+                                                                String::new(),
+                                                                "Inconsolata (Built-in)",
+                                                            )
+                                                            .clicked()
+                                                    {
+                                                        picked_font = true;
+                                                    }
+
+                                                    for name in system_fonts.names() {
+                                                        if (filter_lower.is_empty()
+                                                            || name
+                                                                .to_ascii_lowercase()
+                                                                .contains(&filter_lower))
+                                                            && ui
+                                                                .selectable_value(
+                                                                    &mut self.draft.theme.page_font,
+                                                                    name.to_string(),
+                                                                    name,
+                                                                )
+                                                                .clicked()
+                                                        {
+                                                            picked_font = true;
+                                                        }
+                                                    }
+
+                                                    if picked_font {
+                                                        ui.memory_mut(|m| m.close_popup());
+                                                    }
+                                                });
+                                            self.font_popup_was_open =
+                                                combo_res.inner.is_some() && !picked_font;
+                                            if !self.font_popup_was_open {
+                                                self.font_filter.clear();
+                                            }
                                             ui.end_row();
 
                                             Self::label(ui, "Page Font Size", text_color);
